@@ -10,6 +10,11 @@ import type {
 const PENDING = 'pending'
 const FAILED = 'failed'
 
+/** uuidv7 keys sort in creation order, so either queue stays FIFO without a sequence of its own. */
+function newEntry(action: QueuedAction): QueuedEntry {
+  return { id: uuidv7(), action, queuedAt: new Date().toISOString() }
+}
+
 /** IndexedDB, because a queued vote has to survive the tab being closed on the bus. */
 export class IdbActionQueue implements ActionQueue {
   private db: Promise<IDBPDatabase> | null = null
@@ -25,8 +30,7 @@ export class IdbActionQueue implements ActionQueue {
   }
 
   async enqueue(action: QueuedAction): Promise<void> {
-    const entry: QueuedEntry = { id: uuidv7(), action, queuedAt: new Date().toISOString() }
-    await (await this.open()).put(PENDING, entry)
+    await (await this.open()).put(PENDING, newEntry(action))
   }
 
   async pending(): Promise<QueuedEntry[]> {
@@ -58,15 +62,9 @@ export class IdbActionQueue implements ActionQueue {
 export class InMemoryActionQueue implements ActionQueue {
   private entries: QueuedEntry[] = []
   private broken: FailedEntry[] = []
-  private sequence = 0
 
   async enqueue(action: QueuedAction): Promise<void> {
-    this.sequence += 1
-    this.entries.push({
-      id: String(this.sequence).padStart(4, '0'),
-      action,
-      queuedAt: new Date(Date.UTC(2026, 0, 1) + this.sequence * 1000).toISOString(),
-    })
+    this.entries.push(newEntry(action))
   }
 
   async pending(): Promise<QueuedEntry[]> {

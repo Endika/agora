@@ -1,5 +1,7 @@
 import { describe, it, expect, beforeEach } from 'vitest'
 import 'fake-indexeddb/auto'
+import { IDBFactory } from 'fake-indexeddb'
+import { openDB } from 'idb'
 import { IdbBoardStore } from '@/infrastructure/persistence/IdbBoardStore'
 import type { BoardSnapshot } from '@/domain/repositories/BoardRepository'
 import { makeProposal } from '../../domain/support/makeProposal'
@@ -18,7 +20,18 @@ describe('IdbBoardStore', () => {
   let store: IdbBoardStore
 
   beforeEach(() => {
+    globalThis.indexedDB = new IDBFactory()
     store = new IdbBoardStore()
+  })
+
+  // On people's phones: renaming the database, its store or the index loses every cached board.
+  it('keeps boards in the agora database, a boards store indexed by touchedAt', async () => {
+    await store.save('a', board())
+
+    const db = await openDB('agora')
+    expect([...db.objectStoreNames]).toEqual(['boards'])
+    expect([...db.transaction('boards').store.indexNames]).toEqual(['touchedAt'])
+    db.close()
   })
 
   it('gives back what it was given', async () => {
