@@ -44,4 +44,74 @@ describe('renderMarkdownAsync', () => {
   it('escapes html that is not on the allowlist rather than dropping the text', async () => {
     expect(await renderMarkdownAsync('a <b>bold</b> word')).toContain('word')
   })
+
+  it('keeps every element on the allowlist and the attributes it names, and nothing else', async () => {
+    const html = await renderMarkdownAsync(
+      [
+        '### Three',
+        '',
+        '#### Four',
+        '',
+        '# One',
+        '',
+        'line one',
+        'line two *em* ~~gone~~ `code`',
+        '',
+        '> quote',
+        '',
+        '1. first',
+        '',
+        '- bullet',
+        '',
+        '---',
+        '',
+        '```',
+        'block',
+        '```',
+        '',
+        '| a | b |',
+        '| - | - |',
+        '| 1 | 2 |',
+        '',
+        '![alt](https://x.example/i.png "title")',
+        '',
+        'x <img src="https://x.example/j.png" srcset="https://x.example/j2.png 2x" style="color:red"> <a href="http://plain.example">plain</a>',
+      ].join('\n'),
+    )
+
+    const tags = [
+      'h3',
+      'h4',
+      'p',
+      'br',
+      'em',
+      'del',
+      'code',
+      'pre',
+      'blockquote',
+      'ol',
+      'ul',
+      'li',
+      'hr',
+    ]
+    for (const tag of [...tags, 'table', 'thead', 'tbody', 'tr', 'th', 'td', 'img', 'a']) {
+      expect(html, tag).toMatch(new RegExp(`<${tag}[ >/]`))
+    }
+    expect(html).not.toContain('<h1')
+    for (const attr of [
+      'alt="alt"',
+      'src="https://x.example/i.png"',
+      'title="title"',
+      'srcset="https://x.example/j2.png 2x"',
+      'href="http://plain.example"',
+    ]) {
+      expect(html, attr).toContain(attr)
+    }
+    expect(html).not.toContain('style')
+  })
+
+  it('judges a link by how it starts, not by a # somewhere inside it', async () => {
+    const html = await renderMarkdownAsync('[x](javascript:alert(1)//#)')
+    expect(html).not.toContain('href')
+  })
 })
