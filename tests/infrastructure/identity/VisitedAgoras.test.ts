@@ -88,4 +88,44 @@ describe('ágoras visitadas', () => {
       setItem.mockRestore()
     }
   })
+
+  it('lists the most recent first, keeps twelve, and moves a revisited agora to the top', () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    for (let i = 0; i < 13; i++) {
+      vi.setSystemTime(1000 + i)
+      VisitedAgoras.remember(`slug${i}`, `Ágora ${i}`)
+    }
+    vi.setSystemTime(2000)
+    VisitedAgoras.remember('slug5', 'Ágora 5')
+    vi.useRealTimers()
+
+    const slugs = VisitedAgoras.list().map((a) => a.slug)
+    expect(new Set(slugs).size).toBe(12)
+    expect(slugs.slice(0, 3)).toEqual(['slug5', 'slug12', 'slug11'])
+    expect(slugs).not.toContain('slug0')
+  })
+
+  it('reads stored entries in any order and drops one missing a field', () => {
+    localStorage.setItem(
+      KEY,
+      JSON.stringify([
+        { slug: 'a', name: 'A', visitedAt: 1 },
+        { slug: 'b', name: 'B', visitedAt: 3 },
+        { slug: 'c', visitedAt: 2 },
+        { name: 'D', visitedAt: 2 },
+        { slug: 'e', name: 'E' },
+      ]),
+    )
+
+    expect(VisitedAgoras.list().map((a) => a.slug)).toEqual(['b', 'a'])
+  })
+
+  it('forgets only the agora it is told to', () => {
+    VisitedAgoras.remember('a', 'A')
+    VisitedAgoras.remember('b', 'B')
+
+    VisitedAgoras.forget('a')
+
+    expect(VisitedAgoras.list().map((a) => a.slug)).toEqual(['b'])
+  })
 })
