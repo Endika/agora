@@ -9,6 +9,10 @@ coverage
 .env.local
 .env*.local
 
+# Stryker
+.stryker-tmp
+reports
+
 # Supabase CLI local stack
 supabase/.temp
 supabase/.branches
