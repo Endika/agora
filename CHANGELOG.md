@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.23.10](https://github.com/Endika/agora/compare/v0.23.9...v0.23.10) (2026-11-30)
+
+
+### Bug Fixes
+
+* **markdown:** drop the attributes the sanitiser never kept ([f785b7e](https://github.com/Endika/agora/commit/f785b7ebe7d1a9c1e8048b51aa74c9a58a9ae82a))
+
 ## [0.23.9](https://github.com/Endika/agora/compare/v0.23.8...v0.23.9) (2026-11-23)
 
 
