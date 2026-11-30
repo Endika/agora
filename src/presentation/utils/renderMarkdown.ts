@@ -23,6 +23,7 @@ const ALLOWED_TAGS = [
   'hr',
   'table',
   'thead',
+  // Stryker disable next-line StringLiteral: the HTML parser puts a tbody back into any table body
   'tbody',
   'tr',
   'th',
@@ -61,8 +62,10 @@ export async function renderMarkdownAsync(markdown: string): Promise<string> {
   const engine = await markdownEngine()
   return engine.sanitize(engine.parse(markdown), {
     ALLOWED_TAGS,
-    ALLOWED_ATTR: ['href', 'title', 'src', 'alt', 'loading', 'srcset', 'width', 'height'],
+    // With a URI pattern set, DOMPurify checks every attribute it does not deem URI-safe against it, so a
+    // value like `lazy`, `10` or `_blank` never survives: only attributes whose value is a URL or plain text
+    // belong here.
+    ALLOWED_ATTR: ['href', 'title', 'src', 'alt', 'srcset'],
     ALLOWED_URI_REGEXP: /^(?:https?:|mailto:|#)/i,
-    ADD_ATTR: ['target', 'rel'],
   })
 }
