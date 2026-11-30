@@ -92,6 +92,7 @@ export function useRoute(): Route {
     const onChange = () => setRoute(parseRoute(window.location.hash))
     window.addEventListener('hashchange', onChange)
     return () => window.removeEventListener('hashchange', onChange)
+    // Stryker disable next-line ArrayDeclaration: a constant list runs the effect once, the same as an empty one
   }, [])
   return route
 }

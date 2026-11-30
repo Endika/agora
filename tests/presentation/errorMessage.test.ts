@@ -62,4 +62,35 @@ describe('errorMessage', () => {
       'No se ha podido cargar. Inténtalo otra vez.',
     )
   })
+
+  it.each([
+    ['only the creator may do that', 'errors.creatorOnly'],
+    ['the vote is closed', 'errors.voteClosed'],
+    ['stale round', 'errors.staleRound'],
+    ['name taken', 'errors.nameTaken'],
+    ['at most 10 images per proposal', 'errors.imageLimit'],
+    ['a closing reason is required', 'errors.closeReason'],
+    ['at least 10 characters', 'errors.closeReason'],
+    ['only an approved proposal can be completed', 'errors.notCompleted'],
+  ])('words "%s" as %s', (message, key) => {
+    expect(errorMessage(new Error(message), t)).toBe(t(key))
+  })
+
+  it.each(['PT400', 'PT403', 'PT404', 'PT409', 'PT429'])(
+    'words an unfamiliar %s by its code',
+    (code) => {
+      expect(errorMessage(Object.assign(new Error('?'), { code }), t)).toBe(t(`errors.${code}`))
+    },
+  )
+
+  it('does not word a code it does not know, nor one that is not text', () => {
+    for (const code of ['PT500', 403]) {
+      expect(errorMessage(Object.assign(new Error('?'), { code }), t)).toBe(t('errors.generic'))
+    }
+  })
+
+  it('names the image limit when that is why the images failed', () => {
+    const cause = new ImagesNotAttached(2, new Error('at most 10 images per proposal'))
+    expect(errorMessage(cause, t)).toBe(t('errors.imageLimit'))
+  })
 })

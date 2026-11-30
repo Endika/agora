@@ -19,6 +19,7 @@ import { errorMessage } from './errorMessage'
 export function useAction() {
   const { t } = useTranslation()
   const [error, setError] = useState<string | null>(null)
+  // Stryker disable next-line ArrayDeclaration: no caller files a write under the placeholder key
   const [inFlight, setInFlight] = useState<readonly string[]>([])
   const [done, setDone] = useState<Readonly<Record<string, string>>>({})
 
@@ -41,20 +42,17 @@ export function useAction() {
     setInFlight((keys) => [...keys, key])
     void action()
       .then(() => {
+        // Stryker disable next-line ConditionalExpression: an undefined entry reads back as null through doneFor
         if (success !== undefined) setDone((current) => ({ ...current, [key]: success }))
         after?.()
       })
       // Queued writes, and the cache refresh after any write, ride out a dead network, so a network
       // error here comes from a write that was never queued.
+      // Stryker disable next-line StringLiteral: any attempt but 'queuedWrite' and 'read' words it as a write
       .catch((cause: unknown) => setError(errorMessage(cause, t, 'write')))
       // Only this request's own entry, found by value: a second write under the same key must not
       // be cleared by the first one finishing.
-      .finally(() =>
-        setInFlight((keys) => {
-          const at = keys.indexOf(key)
-          return at === -1 ? keys : [...keys.slice(0, at), ...keys.slice(at + 1)]
-        }),
-      )
+      .finally(() => setInFlight((keys) => keys.filter((_, at) => at !== keys.indexOf(key))))
   }
 
   return {
