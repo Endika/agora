@@ -14,6 +14,7 @@ export function hasQuorum(input: {
   now: string
 }): boolean {
   if (input.participants > 0 && input.cast >= input.participants) return true
+  // Stryker disable next-line ConditionalExpression: Date.parse(null) is NaN, and nothing is later than NaN
   return input.deadline !== null && Date.parse(input.now) > Date.parse(input.deadline)
 }
 

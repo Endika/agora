@@ -73,7 +73,7 @@ describe('sortProposals', () => {
     const dropped = (id: string, status: 'rejected' | 'closed', createdAt: string) =>
       makeProposal({ id, status, createdAt })
 
-    const sorted = sortProposals([
+    const input = [
       finished('f-early', '2026-09-01T10:00:00.000Z'),
       finished('f-none', null),
       finished('f-late-b', '2026-09-09T10:00:00.000Z'),
@@ -81,16 +81,10 @@ describe('sortProposals', () => {
       dropped('d-old', 'rejected', '2026-09-01T10:00:00.000Z'),
       dropped('d-new-b', 'closed', '2026-09-09T10:00:00.000Z'),
       dropped('d-new-a', 'rejected', '2026-09-09T10:00:00.000Z'),
-    ])
+    ]
 
-    expect(sorted.map((p) => p.id)).toEqual([
-      'f-late-a',
-      'f-late-b',
-      'f-early',
-      'f-none',
-      'd-new-a',
-      'd-new-b',
-      'd-old',
-    ])
+    const expected = ['f-late-a', 'f-late-b', 'f-early', 'f-none', 'd-new-a', 'd-new-b', 'd-old']
+    expect(sortProposals(input).map((p) => p.id)).toEqual(expected)
+    expect(sortProposals([...input].reverse()).map((p) => p.id)).toEqual(expected)
   })
 })
