@@ -135,5 +135,6 @@ export function notAParticipant(cause: unknown): boolean {
  */
 export function refused(cause: unknown): boolean {
   const code = (cause as { code?: string } | null)?.code
+  // Stryker disable next-line ConditionalExpression: the regex reads any non-string as text that never starts with PT4
   return typeof code === 'string' && /^PT4/.test(code)
 }

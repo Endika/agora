@@ -83,6 +83,7 @@ describe('exportBoard', () => {
           closedReason: 'Nobody needs it now',
           actualCents: 700,
         }),
+        makeProposal({ id: 'pr4', title: 'Plain idea', status: 'rejected' }),
       ],
       threads: [
         board.threads[0]!,
@@ -137,6 +138,10 @@ describe('exportBoard', () => {
         '> Nobody needs it now',
         '',
         '7.00 €',
+        '',
+        '## Plain idea',
+        '',
+        '**rejected** · 0 / 0 / 0',
         '',
       ].join('\n'),
     )
