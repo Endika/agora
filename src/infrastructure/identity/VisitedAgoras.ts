@@ -22,8 +22,10 @@ function isVisitedAgora(entry: unknown): entry is VisitedAgora {
 function readStored(): VisitedAgora[] {
   try {
     const raw = localStorage.getItem(KEY)
+    // Stryker disable next-line ConditionalExpression: JSON.parse(null) is null, which the next guard turns into []
     if (!raw) return []
     const parsed: unknown = JSON.parse(raw)
+    // Stryker disable next-line ConditionalExpression: a non-array has no filter, and the catch below answers [] too
     if (!Array.isArray(parsed)) return []
     return parsed.filter(isVisitedAgora)
   } catch {

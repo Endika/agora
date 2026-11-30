@@ -63,4 +63,27 @@ describe('compressImage', () => {
     const svg = new Blob([new Uint8Array([0x3c, 0x73, 0x76, 0x67])], { type: 'image/png' })
     await expect(compressImage(svg, codec)).rejects.toThrow(/not an image/i)
   })
+
+  it('keeps an image exactly at the size and byte caps as it is', async () => {
+    const { codec, encodes } = fakeCodec((_q, width) => (width === 1600 ? 200 * 1024 : 30 * 1024), {
+      width: 1600,
+      height: 400,
+    })
+
+    const { full } = await compressImage(jpeg(1600, 400), codec)
+
+    expect(full.width).toBe(1600)
+    expect(encodes[0]).toEqual({ width: 1600, quality: 0.8 })
+  })
+
+  it('says why it gave up, with a code and the last size tried', async () => {
+    const { codec } = fakeCodec(() => 900_000, { width: 100, height: 100 })
+    await expect(compressImage(jpeg(100, 100), codec)).rejects.toMatchObject({
+      code: 'IMAGE_TOO_LARGE',
+      bytes: 900_000,
+    })
+
+    const svg = new Blob([new Uint8Array([0x3c, 0x73, 0x76, 0x67])])
+    await expect(compressImage(svg, codec)).rejects.toMatchObject({ code: 'IMAGE_TYPE' })
+  })
 })

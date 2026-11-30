@@ -21,4 +21,9 @@ describe('sniffImageType', () => {
       sniffImageType(bytes(0x52, 0x49, 0x46, 0x46, 1, 2, 3, 4, 0x57, 0x41, 0x56, 0x45)),
     ).toBeNull()
   })
+
+  it('wants the RIFF header too, not just WEBP at byte 8', () => {
+    const fake = new Uint8Array([0, 0, 0, 0, 0, 0, 0, 0, 0x57, 0x45, 0x42, 0x50])
+    expect(sniffImageType(fake)).toBeNull()
+  })
 })
