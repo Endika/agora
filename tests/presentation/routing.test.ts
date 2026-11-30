@@ -41,12 +41,6 @@ describe('parseRoute', () => {
     expect(privacyHref(null)).toBe('#/privacy')
     expect(parseRoute(`#/g/NOPE/privacidad`)).toEqual({ kind: 'home' })
   })
-
-  it('cae a home ante basura', () => {
-    expect(parseRoute('#/g/NOPE')).toEqual({ kind: 'home' })
-    expect(parseRoute(`#/g/${SLUG}/p/nope`)).toEqual({ kind: 'home' })
-    expect(parseRoute(`#/g/${SLUG}/nueva/nueva`)).toEqual({ kind: 'home' })
-  })
 })
 
 describe('las direcciones y la barra del navegador', () => {

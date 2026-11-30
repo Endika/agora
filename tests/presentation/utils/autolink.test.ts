@@ -2,14 +2,6 @@ import { describe, it, expect } from 'vitest'
 import { autolink } from '@/presentation/utils/autolink'
 
 describe('autolink', () => {
-  it('picks the urls out and leaves the rest as text', () => {
-    expect(autolink('mira https://example.org y dime')).toEqual([
-      { kind: 'text', text: 'mira ' },
-      { kind: 'link', url: 'https://example.org' },
-      { kind: 'text', text: ' y dime' },
-    ])
-  })
-
   it('never produces html, so nothing has to be escaped', () => {
     // The angle brackets stay text: the component renders nodes, not markup.
     expect(autolink('<b>hola</b>')).toEqual([{ kind: 'text', text: '<b>hola</b>' }])

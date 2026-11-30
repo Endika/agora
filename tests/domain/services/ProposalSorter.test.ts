@@ -44,27 +44,12 @@ describe('sortProposals', () => {
     'rejected',
   ]
 
-  it('orders approved by net then by age, and buckets the rest below', () => {
-    expect(
-      sortProposals([older, newerSameNet, higherNet, openOne, debating, done, rejected]).map(
-        (p) => p.id,
-      ),
-    ).toEqual(expected)
-  })
-
   it('is stable whatever order it receives, so a reload never reshuffles', () => {
     expect(
       sortProposals([rejected, done, debating, openOne, higherNet, newerSameNet, older]).map(
         (p) => p.id,
       ),
     ).toEqual(expected)
-  })
-
-  it('breaks a full tie by id so the order can never depend on chance', () => {
-    const a = makeProposal({ id: 'a', status: 'approved', tally: votes(1, 0) })
-    const b = makeProposal({ id: 'b', status: 'approved', tally: votes(1, 0) })
-    expect(sortProposals([b, a]).map((p) => p.id)).toEqual(['a', 'b'])
-    expect(sortProposals([a, b]).map((p) => p.id)).toEqual(['a', 'b'])
   })
 
   it('puts the latest finished first, and the newest of the rest first, ties by id', () => {

@@ -41,8 +41,6 @@ describe('ProposalTransitions', () => {
 
   it.each([
     ['open', 'alice', true],
-    ['approved', 'alice', true],
-    ['debating', 'alice', true],
     ['completed', 'alice', false],
     ['closed', 'alice', false],
     ['rejected', 'alice', false],

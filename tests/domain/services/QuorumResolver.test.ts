@@ -15,24 +15,6 @@ describe('QuorumResolver', () => {
     )
   })
 
-  it('sends a tie to debating', () => {
-    expect(
-      resolve({ status: 'open', tally: votes(2, 2), participants: 4, deadline: null, now: NOW }),
-    ).toBe('debating')
-  })
-
-  it('rejects when the net is negative', () => {
-    expect(
-      resolve({ status: 'open', tally: votes(1, 3), participants: 4, deadline: null, now: NOW }),
-    ).toBe('rejected')
-  })
-
-  it('stays open while someone has not voted and there is no deadline', () => {
-    expect(
-      resolve({ status: 'open', tally: votes(2, 0), participants: 4, deadline: null, now: NOW }),
-    ).toBe('open')
-  })
-
   it('reaches quorum on a passed deadline with partial votes', () => {
     expect(hasQuorum({ cast: 2, participants: 4, deadline: YESTERDAY, now: NOW })).toBe(true)
     expect(

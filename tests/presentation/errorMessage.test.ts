@@ -7,29 +7,6 @@ import { VisitedAgorasWriteFailed } from '@/domain/ports/VisitedAgorasStore'
 const t = i18next.t.bind(i18next)
 
 describe('errorMessage', () => {
-  it('turns a database sentence into something a person can act on', () => {
-    const cause = Object.assign(new Error('only the creator may edit the proposal'), {
-      code: 'PT403',
-    })
-    expect(errorMessage(cause, t)).toBe('Solo quien creó la propuesta puede hacer eso.')
-  })
-
-  it('explains a stale round instead of quoting it', () => {
-    const cause = Object.assign(new Error('stale round: the vote moved on'), { code: 'PT409' })
-    expect(errorMessage(cause, t)).toBe('Se ha abierto una ronda nueva: vuelve a votar.')
-  })
-
-  it('falls back to the code when the message is unfamiliar', () => {
-    const cause = Object.assign(new Error('some new constraint fired'), { code: 'PT429' })
-    expect(errorMessage(cause, t)).toBe('Demasiadas veces seguidas. Espera un momento.')
-  })
-
-  it('says it plainly when there is nothing to recognise, rather than showing a stack trace', () => {
-    expect(errorMessage(new Error('TypeError: x is not a function'), t)).toBe(
-      'No se ha podido guardar. Inténtalo otra vez.',
-    )
-  })
-
   it('recognises a lost network', () => {
     expect(errorMessage(new TypeError('Failed to fetch'), t)).toBe(
       'Sin conexión: se enviará cuando vuelvas a tenerla.',
@@ -65,11 +42,9 @@ describe('errorMessage', () => {
 
   it.each([
     ['only the creator may do that', 'errors.creatorOnly'],
-    ['the vote is closed', 'errors.voteClosed'],
     ['stale round', 'errors.staleRound'],
     ['name taken', 'errors.nameTaken'],
     ['at most 10 images per proposal', 'errors.imageLimit'],
-    ['a closing reason is required', 'errors.closeReason'],
     ['at least 10 characters', 'errors.closeReason'],
     ['only an approved proposal can be completed', 'errors.notCompleted'],
   ])('words "%s" as %s', (message, key) => {

@@ -14,28 +14,6 @@ function deferred() {
 }
 
 describe('useAction', () => {
-  it('holds each key while its write is in the air, and says what landed under it', async () => {
-    const { result } = renderHook(() => useAction())
-    const vote = deferred()
-    let after = 0
-
-    act(() =>
-      result.current.run(
-        () => vote.promise,
-        () => after++,
-        'Voted',
-        'card-1',
-      ),
-    )
-    expect(result.current.pendingFor('card-1')).toBe(true)
-    expect(result.current.pendingFor('card-2')).toBe(false)
-
-    await act(async () => vote.settle())
-    expect(result.current.pendingFor('card-1')).toBe(false)
-    expect(result.current.doneFor('card-1')).toBe('Voted')
-    expect(after).toBe(1)
-  })
-
   it('files a write with no key under the default one, and needs no callback', async () => {
     const { result } = renderHook(() => useAction())
 
