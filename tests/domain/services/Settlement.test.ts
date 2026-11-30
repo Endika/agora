@@ -59,7 +59,19 @@ describe('settle', () => {
     expect(result.balances[0]!.leftCents).toBe(10_000)
   })
 
-  it('has nothing to split when nobody is in', () => {
-    expect(settle({ totalCents: 10_000, optedIn: [], payments: [] }).balances).toEqual([])
+  it('has nothing to split when nobody is in, or there is no amount, but still counts what was paid', () => {
+    const paid = [{ id: 'x', participantId: 'a', cents: 300, createdAt: 'c' }]
+    expect(settle({ totalCents: 10_000, optedIn: [], payments: paid })).toEqual({
+      totalCents: 10_000,
+      paidCents: 300,
+      leftCents: 9_700,
+      balances: [],
+    })
+    expect(settle({ totalCents: null, optedIn: ['a'], payments: paid })).toEqual({
+      totalCents: 0,
+      paidCents: 300,
+      leftCents: -300,
+      balances: [],
+    })
   })
 })

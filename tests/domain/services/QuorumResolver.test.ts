@@ -57,4 +57,9 @@ describe('QuorumResolver', () => {
       }),
     ).toBe('completed')
   })
+
+  it('needs somebody in the agora, and a deadline that has passed rather than one that is now', () => {
+    expect(hasQuorum({ cast: 0, participants: 0, deadline: null, now: NOW })).toBe(false)
+    expect(hasQuorum({ cast: 1, participants: 4, deadline: NOW, now: NOW })).toBe(false)
+  })
 })

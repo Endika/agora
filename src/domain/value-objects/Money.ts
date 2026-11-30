@@ -7,6 +7,7 @@ export class Money {
     if (euros < 0) throw new Error('Money: amount must be non-negative')
     if (!Number.isFinite(euros)) throw new Error('Money: amount must be finite')
     const cents = Math.round(euros * 100)
+    // Stryker disable next-line EqualityOperator: no amount lands exactly 1e-9 away from a whole cent
     if (Math.abs(cents / 100 - euros) > 1e-9) throw new Error('Money: at most 2 decimals')
     if (cents > MAX_CENTS) throw new Error('Money: maximum 999999.99')
     return new Money(cents)
@@ -16,18 +17,6 @@ export class Money {
     if (!Number.isInteger(cents) || cents < 0) throw new Error('Money: invalid cents')
     if (cents > MAX_CENTS) throw new Error('Money: maximum 999999.99')
     return new Money(cents)
-  }
-
-  plus(other: Money): Money {
-    return Money.fromCents(this.cents + other.cents)
-  }
-
-  minus(other: Money): Money {
-    return Money.fromCents(Math.max(0, this.cents - other.cents))
-  }
-
-  toEuros(): number {
-    return this.cents / 100
   }
 
   splitInto(n: number): Money[] {

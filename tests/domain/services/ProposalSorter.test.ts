@@ -64,5 +64,33 @@ describe('sortProposals', () => {
     const a = makeProposal({ id: 'a', status: 'approved', tally: votes(1, 0) })
     const b = makeProposal({ id: 'b', status: 'approved', tally: votes(1, 0) })
     expect(sortProposals([b, a]).map((p) => p.id)).toEqual(['a', 'b'])
+    expect(sortProposals([a, b]).map((p) => p.id)).toEqual(['a', 'b'])
+  })
+
+  it('puts the latest finished first, and the newest of the rest first, ties by id', () => {
+    const finished = (id: string, completedAt: string | null) =>
+      makeProposal({ id, status: 'completed', completedAt })
+    const dropped = (id: string, status: 'rejected' | 'closed', createdAt: string) =>
+      makeProposal({ id, status, createdAt })
+
+    const sorted = sortProposals([
+      finished('f-early', '2026-09-01T10:00:00.000Z'),
+      finished('f-none', null),
+      finished('f-late-b', '2026-09-09T10:00:00.000Z'),
+      finished('f-late-a', '2026-09-09T10:00:00.000Z'),
+      dropped('d-old', 'rejected', '2026-09-01T10:00:00.000Z'),
+      dropped('d-new-b', 'closed', '2026-09-09T10:00:00.000Z'),
+      dropped('d-new-a', 'rejected', '2026-09-09T10:00:00.000Z'),
+    ])
+
+    expect(sorted.map((p) => p.id)).toEqual([
+      'f-late-a',
+      'f-late-b',
+      'f-early',
+      'f-none',
+      'd-new-a',
+      'd-new-b',
+      'd-old',
+    ])
   })
 })

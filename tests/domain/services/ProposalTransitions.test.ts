@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest'
 import {
   canClose,
   canComplete,
+  canEdit,
   canReopen,
   canVote,
   validateCloseReason,
@@ -35,6 +36,18 @@ describe('ProposalTransitions', () => {
 
   it('refuses a close reason under 10 characters, whitespace not counted', () => {
     expect(() => validateCloseReason('   too few  ')).toThrow(/10/)
-    expect(() => validateCloseReason('long enough reason')).not.toThrow()
+    expect(() => validateCloseReason('  ten chars!  ')).not.toThrow()
+  })
+
+  it.each([
+    ['open', 'alice', true],
+    ['approved', 'alice', true],
+    ['debating', 'alice', true],
+    ['completed', 'alice', false],
+    ['closed', 'alice', false],
+    ['rejected', 'alice', false],
+    ['open', 'bob', false],
+  ] as const)('lets the creator edit while %s (actor %s): %s', (status, actor, allowed) => {
+    expect(canEdit(makeProposal({ id: 'p', status, createdBy: 'alice' }), actor)).toBe(allowed)
   })
 })

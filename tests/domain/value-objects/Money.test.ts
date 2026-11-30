@@ -14,19 +14,31 @@ describe('Money', () => {
   it('stores integer cents', () => {
     expect(Money.fromEuros(12.34).cents).toBe(1234)
   })
-  it('sums without floating-point drift', () => {
-    const a = Money.fromEuros(0.1)
-    const b = Money.fromEuros(0.2)
-    expect(a.plus(b).toEuros()).toBe(0.3)
-  })
   it('splits 100.00 among 3 without losing a cent (criterion 11)', () => {
     const parts = Money.fromEuros(100).splitInto(3)
     expect(parts.map((m) => m.cents)).toEqual([3334, 3333, 3333])
     expect(parts.reduce((sum, m) => sum + m.cents, 0)).toBe(10000)
   })
-  it('divides into equal shares with rounding', () => {
-    const shares = Money.fromEuros(10).splitInto(3)
-    expect(shares.map((m) => m.cents)).toEqual([334, 333, 333])
-    expect(shares.reduce((s, m) => s.plus(m), Money.fromEuros(0)).cents).toBe(1000)
+  it.each([
+    ['NaN euros', () => Money.fromEuros(NaN), /finite/],
+    ['infinite euros', () => Money.fromEuros(Infinity), /finite/],
+    ['fractional cents', () => Money.fromCents(1.5), /invalid cents/],
+    ['negative cents', () => Money.fromCents(-1), /invalid cents/],
+    ['cents over the cap', () => Money.fromCents(100_000_000), /maximum/],
+    ['a split into nobody', () => Money.fromCents(100).splitInto(0), /positive/],
+    ['a split into half a person', () => Money.fromCents(100).splitInto(1.5), /positive/],
+  ])('rejects %s', (_, make, message) => {
+    expect(make).toThrow(message)
+  })
+
+  it('takes both ends of the range', () => {
+    expect(Money.fromEuros(0).cents).toBe(0)
+    expect(Money.fromEuros(999_999.99).cents).toBe(99_999_999)
+    expect(Money.fromCents(99_999_999).cents).toBe(99_999_999)
+    expect(
+      Money.fromCents(0)
+        .splitInto(2)
+        .map((m) => m.cents),
+    ).toEqual([0, 0])
   })
 })
