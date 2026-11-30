@@ -33,6 +33,7 @@ export class IdbBoardStore implements BoardStore {
    */
   async load(slug: string): Promise<BoardSnapshot | null> {
     const entry = (await (await this.open()).get('boards', slug)) as Entry | undefined
+    // Stryker disable next-line ConditionalExpression: a missing entry fails inside the try and ends as null the same way
     if (!entry) return null
     try {
       return parseBoard(entry.snapshot)
