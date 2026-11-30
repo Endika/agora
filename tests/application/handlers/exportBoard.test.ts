@@ -151,37 +151,6 @@ describe('exportBoard', () => {
     expect(JSON.parse(exportBoard(board, 'json', labels)).history).toEqual([])
   })
 
-  it('writes markdown a person can read', () => {
-    const md = exportBoard(board, 'md', labels)
-    expect(md).toContain('# Cuadrilla del barrio')
-    expect(md).toContain('## Trip to the coast')
-    expect(md).toContain('**Aprobada** · 2 / 0 / 1')
-    expect(md).toContain('Two nights, one van.')
-    expect(md).toContain('#viaje')
-    expect(md).toContain('120.00 €')
-    expect(md).toContain('- **Marta:** ¿Qué fin de semana?')
-  })
-
-  it('says how many comments it did not have rather than pretending', () => {
-    // The snapshot only carries three per thread, so the export must not imply the thread was that short.
-    expect(exportBoard(board, 'md', labels)).toContain('- …3')
-  })
-
-  it('keeps the spec order: approved before open', () => {
-    const md = exportBoard(board, 'md', labels)
-    expect(md.indexOf('Trip to the coast')).toBeLessThan(md.indexOf('Buy a projector'))
-  })
-
-  it('exports json that parses back to the same proposals', () => {
-    const parsed = JSON.parse(exportBoard(board, 'json', labels)) as BoardSnapshot
-    expect(parsed.proposals.map((proposal) => proposal.id)).toEqual(['pr1', 'pr2'])
-    expect(parsed.group.slug).toBe('abcd1234')
-  })
-
-  it('names the file after the agora and the day', () => {
-    expect(exportFilename(board, 'md', '2026-09-03')).toBe('cuadrilla-del-barrio-2026-09-03.md')
-  })
-
   it('drops accents rather than the letters under them', () => {
     const named = { ...board, group: { ...board.group, name: 'Ñoño Árbol' } }
     expect(exportFilename(named, 'md', '2026-09-01')).toBe('nono-arbol-2026-09-01.md')

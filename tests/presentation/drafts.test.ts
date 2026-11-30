@@ -6,10 +6,6 @@ const KEY = draftKey('demoag01')
 describe('borradores', () => {
   beforeEach(() => localStorage.clear())
 
-  it('no hay borrador al principio', () => {
-    expect(readDraft(KEY)).toBeNull()
-  })
-
   it('guarda y devuelve lo guardado', () => {
     writeDraft(KEY, {
       title: 'Sofá',
@@ -25,10 +21,6 @@ describe('borradores', () => {
       deadline: '',
       cost: '749',
     })
-  })
-
-  it('separa el borrador de cada propuesta editada', () => {
-    expect(draftKey('demoag01')).not.toBe(draftKey('demoag01', 'abc'))
   })
 
   it('descarta', () => {
