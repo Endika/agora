@@ -39,6 +39,7 @@ export class ImagesNotAttached extends Error {
     readonly missing: number,
     cause: unknown,
   ) {
+    // Stryker disable next-line StringLiteral: a log line; the UI words it from `missing`
     super(`${missing} image(s) not attached`, { cause })
   }
 }

@@ -55,6 +55,97 @@ const labels = {
 }
 
 describe('exportBoard', () => {
+  it('writes the whole markdown document, section by section', () => {
+    const full: BoardSnapshot = {
+      ...board,
+      proposals: [
+        makeProposal({
+          id: 'pr1',
+          title: 'Trip to the coast',
+          description: '  Two nights, one van.  ',
+          tags: ['viaje', 'costa'],
+          status: 'approved',
+          tally: votes(2, 0, 1),
+          estimatedCents: 12000,
+        }),
+        makeProposal({
+          id: 'pr2',
+          title: 'Buy a projector',
+          description: '   ',
+          status: 'open',
+          estimatedCents: 9000,
+          actualCents: 5050,
+        }),
+        makeProposal({
+          id: 'pr3',
+          title: 'Old idea',
+          status: 'closed',
+          closedReason: 'Nobody needs it now',
+          actualCents: 700,
+        }),
+      ],
+      threads: [
+        board.threads[0]!,
+        {
+          id: 't2',
+          proposalId: 'pr1',
+          authorId: 'ghost',
+          resolvedAt: null,
+          resolvedBy: null,
+          createdAt: '2026-09-01T12:00:00.000Z',
+          commentCount: 1,
+          comments: [{ id: 'c2', authorId: 'ghost', body: 'hola', createdAt: 'c' }],
+        },
+      ],
+    }
+
+    expect(exportBoard(full, 'md', labels)).toBe(
+      [
+        '# Cuadrilla del barrio',
+        '',
+        'Endika · Marta',
+        '',
+        '## Trip to the coast',
+        '',
+        '**Aprobada** · 2 / 0 / 1',
+        '',
+        '#viaje #costa',
+        '',
+        'Two nights, one van.',
+        '',
+        '120.00 €',
+        '',
+        '### Marta ✓',
+        '',
+        '- **Marta:** ¿Qué fin de semana?',
+        '- …3',
+        '',
+        '### —',
+        '',
+        '- **—:** hola',
+        '',
+        '## Buy a projector',
+        '',
+        '**En votación** · 0 / 0 / 0',
+        '',
+        '50.50 €',
+        '',
+        '## Old idea',
+        '',
+        '**closed** · 0 / 0 / 0',
+        '',
+        '> Nobody needs it now',
+        '',
+        '7.00 €',
+        '',
+      ].join('\n'),
+    )
+  })
+
+  it('exports an empty history in the JSON when none was fetched', () => {
+    expect(JSON.parse(exportBoard(board, 'json', labels)).history).toEqual([])
+  })
+
   it('writes markdown a person can read', () => {
     const md = exportBoard(board, 'md', labels)
     expect(md).toContain('# Cuadrilla del barrio')
@@ -84,6 +175,11 @@ describe('exportBoard', () => {
 
   it('names the file after the agora and the day', () => {
     expect(exportFilename(board, 'md', '2026-09-03')).toBe('cuadrilla-del-barrio-2026-09-03.md')
+  })
+
+  it('drops accents rather than the letters under them', () => {
+    const named = { ...board, group: { ...board.group, name: 'Ñoño Árbol' } }
+    expect(exportFilename(named, 'md', '2026-09-01')).toBe('nono-arbol-2026-09-01.md')
   })
 
   it('falls back to the slug when the name has nothing filename-safe in it', () => {

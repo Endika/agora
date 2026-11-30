@@ -33,33 +33,31 @@ export interface Settlement {
  * The split is cent-exact through `Money.splitInto`: the remainder is handed out one cent at a time, so the
  * shares always add back up to the total.
  */
+const sumCents = (payments: Payment[]): number =>
+  payments.reduce((sum, payment) => sum + payment.cents, 0)
+
 export function settle(input: {
   totalCents: number | null
   optedIn: string[]
   payments: Payment[]
 }): Settlement {
   const { totalCents, optedIn, payments } = input
-  if (totalCents === null || optedIn.length === 0) {
-    const paid = payments.reduce((sum, payment) => sum + payment.cents, 0)
-    return {
-      totalCents: totalCents ?? 0,
-      paidCents: paid,
-      leftCents: (totalCents ?? 0) - paid,
-      balances: [],
-    }
-  }
-
-  const shares = Money.fromCents(totalCents).splitInto(optedIn.length)
-  const balances = optedIn.map((participantId, index) => {
-    const shareCents = shares[index]!.cents
-    const paidCents = payments
-      .filter((payment) => payment.participantId === participantId)
-      .reduce((sum, payment) => sum + payment.cents, 0)
-    return { participantId, shareCents, paidCents, leftCents: shareCents - paidCents }
-  })
-
+  const total = totalCents ?? 0
   // Payments from people who are not in the split still count towards the total: somebody paying for the
   // group is a favour, not an accounting error.
-  const paidCents = payments.reduce((sum, payment) => sum + payment.cents, 0)
-  return { totalCents, paidCents, leftCents: totalCents - paidCents, balances }
+  const paidCents = sumCents(payments)
+  const balances =
+    totalCents === null || optedIn.length === 0 ? [] : shareOut(totalCents, optedIn, payments)
+  return { totalCents: total, paidCents, leftCents: total - paidCents, balances }
+}
+
+function shareOut(totalCents: number, optedIn: string[], payments: Payment[]): Balance[] {
+  const shares = Money.fromCents(totalCents).splitInto(optedIn.length)
+  return optedIn.map((participantId, index) => {
+    const shareCents = shares[index]!.cents
+    const paidCents = sumCents(
+      payments.filter((payment) => payment.participantId === participantId),
+    )
+    return { participantId, shareCents, paidCents, leftCents: shareCents - paidCents }
+  })
 }

@@ -17,6 +17,7 @@ describe('deadlineState', () => {
   it('knows when it is over', () => {
     expect(deadlineState('2026-09-09T23:59:00.000Z', now)).toEqual({ kind: 'passed' })
     expect(deadlineState('2026-09-10T11:00:00.000Z', now)).toEqual({ kind: 'passed' })
+    expect(deadlineState(now, now)).toEqual({ kind: 'today' })
   })
 
   it('says nothing when there is no deadline', () => {
