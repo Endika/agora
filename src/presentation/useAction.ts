@@ -25,11 +25,17 @@ export function useAction() {
 
   const forget = (key: string) =>
     setDone((current) => {
+      // Stryker disable next-line ConditionalExpression: copying without the absent key gives an equal state
       if (!(key in current)) return current
       const next = { ...current }
       delete next[key]
       return next
     })
+
+  // Queued writes, and the cache refresh after any write, ride out a dead network, so a network
+  // error here comes from a write that was never queued.
+  // Stryker disable next-line StringLiteral: any attempt but 'queuedWrite' and 'read' words it as a write
+  const fail = (cause: unknown) => setError(errorMessage(cause, t, 'write'))
 
   const run = (
     action: () => Promise<unknown>,
@@ -46,10 +52,7 @@ export function useAction() {
         if (success !== undefined) setDone((current) => ({ ...current, [key]: success }))
         after?.()
       })
-      // Queued writes, and the cache refresh after any write, ride out a dead network, so a network
-      // error here comes from a write that was never queued.
-      // Stryker disable next-line StringLiteral: any attempt but 'queuedWrite' and 'read' words it as a write
-      .catch((cause: unknown) => setError(errorMessage(cause, t, 'write')))
+      .catch(fail)
       // Only this request's own entry, found by value: a second write under the same key must not
       // be cleared by the first one finishing.
       .finally(() => setInFlight((keys) => keys.filter((_, at) => at !== keys.indexOf(key))))

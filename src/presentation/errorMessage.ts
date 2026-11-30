@@ -44,6 +44,7 @@ export function errorMessage(
   const byText = BY_TEXT.find((candidate) => candidate.pattern.test(message))
   if (byText) return t(byText.key)
 
+  // Stryker disable next-line ConditionalExpression: includes() finds no code that is not a string anyway
   if (typeof code === 'string' && ['PT400', 'PT403', 'PT404', 'PT409', 'PT429'].includes(code)) {
     return t(`errors.${code}`)
   }
