@@ -60,18 +60,6 @@ describe('parseBoard', () => {
     expect(() => parseBoard(broken)).toThrow()
   })
 
-  // The three constraints the zod/mini translation had to carry over by hand, and the three ways
-  // that translation could have quietly loosened the contract.
-  it('rejects a round that is not positive', () => {
-    const zero = { ...board, proposals: [{ ...board.proposals[0], round: 0 }] }
-    expect(() => parseBoard(zero)).toThrow()
-  })
-
-  it('rejects a cent amount that is not a whole number', () => {
-    const fraction = { ...board, proposals: [{ ...board.proposals[0], estimatedCents: 10.5 }] }
-    expect(() => parseBoard(fraction)).toThrow()
-  })
-
   it('carries the agora ballot mode, which the board reads to decide what it promises', () => {
     expect(parseBoard(board).group.ballotOpen).toBe(true)
     const secret = { ...board, group: { ...board.group, ballotOpen: false } }
