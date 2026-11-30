@@ -81,6 +81,7 @@ describe('useAction', () => {
     const next = deferred()
     act(() => result.current.run(() => next.promise))
     expect(result.current.error).toBeNull()
+    expect(result.current.pendingFor()).toBe(true)
     await act(async () => next.settle())
     await waitFor(() => expect(result.current.pendingFor()).toBe(false))
   })

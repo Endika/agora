@@ -88,11 +88,12 @@ export function closeTo(href: string): void {
 /** Keeps the view in step with the address bar without pulling in a router. */
 export function useRoute(): Route {
   const [route, setRoute] = useState(() => parseRoute(window.location.hash))
+  // Stryker disable ArrayDeclaration: a constant list runs the effect once, the same as an empty one
   useEffect(() => {
     const onChange = () => setRoute(parseRoute(window.location.hash))
     window.addEventListener('hashchange', onChange)
     return () => window.removeEventListener('hashchange', onChange)
-    // Stryker disable next-line ArrayDeclaration: a constant list runs the effect once, the same as an empty one
   }, [])
+  // Stryker restore ArrayDeclaration
   return route
 }
