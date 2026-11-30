@@ -2,7 +2,8 @@ import { describe, it, expect } from 'vitest'
 import { CachingBoardRepository } from '@/infrastructure/persistence/CachingBoardRepository'
 import { InMemoryBoardStore } from '@/infrastructure/persistence/BoardStore'
 import { InMemoryBoardRepository } from '@/infrastructure/persistence/InMemoryBoardRepository'
-import type { BoardRepository, BoardSnapshot } from '@/domain/repositories/BoardRepository'
+import type { BoardSnapshot } from '@/domain/repositories/BoardRepository'
+import { recordingRepository } from '../support/recordingRepository'
 import { makeProposal } from '../../domain/support/makeProposal'
 
 type Thread = BoardSnapshot['threads'][number]
@@ -41,17 +42,13 @@ const snapshot = (version: string, over: Partial<BoardSnapshot> = {}): BoardSnap
 
 /** A server that answers with the boards it is handed, and writes down what it was asked. */
 function scripted(full: BoardSnapshot, delta?: BoardSnapshot) {
-  const calls: string[] = []
-  const remote = new Proxy({} as BoardRepository, {
-    get: (_, name: string) => async (input: unknown) => {
-      calls.push(name)
-      if (name === 'getBoard') return full
-      if (name === 'getVersion') return delta?.version ?? full.version
-      if (name === 'getBoardSince') return delta ?? full
-      if (name === 'deleteAgora')
-        return { ok: (input as { confirmName: string }).confirmName === 'Casa' }
-      return undefined
-    },
+  const { repo: remote, calls } = recordingRepository((method, input) => {
+    if (method === 'getBoard') return full
+    if (method === 'getVersion') return delta?.version ?? full.version
+    if (method === 'getBoardSince') return delta ?? full
+    if (method === 'deleteAgora')
+      return { ok: (input as { confirmName: string }).confirmName === 'Casa' }
+    return undefined
   })
   const store = new InMemoryBoardStore()
   return { calls, store, repo: new CachingBoardRepository(remote, store) }
@@ -245,7 +242,7 @@ describe('CachingBoardRepository', () => {
 
       await write(repo)
 
-      expect(calls).toEqual([name, 'getBoardSince'])
+      expect(calls.map((c) => c.method)).toEqual([name, 'getBoardSince'])
     },
   )
 
@@ -257,7 +254,7 @@ describe('CachingBoardRepository', () => {
     await repo.castVote({ proposalId: 'elsewhere', round: 1, value: 'up' })
     await repo.createProposal({ slug: 'never-opened', title: 't' })
 
-    expect(calls).toEqual(['castVote', 'createProposal'])
+    expect(calls.map((c) => c.method)).toEqual(['castVote', 'createProposal'])
   })
 
   it('skips a board forgotten while it searched for the proposal', async () => {
@@ -270,7 +267,7 @@ describe('CachingBoardRepository', () => {
 
     await repo.castVote({ proposalId: 'p1', round: 1, value: 'up' })
 
-    expect(calls).toEqual(['castVote'])
+    expect(calls.map((c) => c.method)).toEqual(['castVote'])
   })
 
   it.each([
@@ -305,7 +302,7 @@ describe('CachingBoardRepository', () => {
 
     await call(repo)
 
-    expect(calls).toEqual([name])
+    expect(calls.map((c) => c.method)).toEqual([name])
     expect(await store.load('s')).not.toBeNull()
   })
 
