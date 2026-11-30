@@ -19,6 +19,7 @@ export function draftKey(slug: string, proposalId?: string): string {
 export function readDraft(key: string): StoredDraft | null {
   try {
     const raw = localStorage.getItem(key)
+    // Stryker disable next-line ConditionalExpression: JSON.parse(null) is null, and reading its title throws into the catch
     if (raw === null) return null
     const parsed = JSON.parse(raw) as Partial<StoredDraft>
     if (typeof parsed.title !== 'string') return null

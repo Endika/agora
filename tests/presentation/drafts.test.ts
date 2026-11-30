@@ -75,4 +75,24 @@ describe('borradores', () => {
       cost: '',
     })
   })
+
+  it("keys each draft by agora and proposal, the names already on people's phones", () => {
+    expect(draftKey('abcd1234')).toBe('agora:draft:abcd1234')
+    expect(draftKey('abcd1234', 'p1')).toBe('agora:draft:abcd1234:p1')
+  })
+
+  it('fills what an older draft left out, and keeps only text tags', () => {
+    localStorage.setItem(
+      KEY,
+      JSON.stringify({ title: 'T', tags: ['a', 3, 'b'], deadline: '2026-10-01', cost: 5 }),
+    )
+
+    expect(readDraft(KEY)).toEqual({
+      title: 'T',
+      description: '',
+      tags: ['a', 'b'],
+      deadline: '2026-10-01',
+      cost: '',
+    })
+  })
 })

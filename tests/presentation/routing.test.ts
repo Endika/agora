@@ -1,4 +1,5 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
+import { act, renderHook } from '@testing-library/react'
 import {
   composeHref,
   editHref,
@@ -8,6 +9,7 @@ import {
   openCompose,
   openEdit,
   privacyHref,
+  useRoute,
 } from '@/presentation/routing'
 
 const SLUG = 'demoag01'
@@ -67,5 +69,31 @@ describe('las direcciones y la barra del navegador', () => {
       slug: SLUG,
       proposalId: ID,
     })
+  })
+
+  it('reads only the whole address, nothing before or after it', () => {
+    for (const suffix of ['', '/privacidad', '/nueva', `/p/${ID}`, `/p/${ID}/editar`]) {
+      expect(parseRoute(`x#/g/${SLUG}${suffix}`)).toEqual({ kind: 'home' })
+      expect(parseRoute(`#/g/${SLUG}${suffix}/x`)).toEqual({ kind: 'home' })
+    }
+  })
+})
+
+describe('useRoute', () => {
+  it('follows the address bar, and stops listening once gone', () => {
+    window.location.hash = ''
+    const remove = vi.spyOn(window, 'removeEventListener')
+    const { result, unmount } = renderHook(() => useRoute())
+    expect(result.current).toEqual({ kind: 'home' })
+
+    act(() => {
+      window.location.hash = `#/g/${SLUG}`
+      window.dispatchEvent(new HashChangeEvent('hashchange'))
+    })
+    expect(result.current).toEqual({ kind: 'board', slug: SLUG })
+
+    unmount()
+    expect(remove).toHaveBeenCalledWith('hashchange', expect.any(Function))
+    remove.mockRestore()
   })
 })

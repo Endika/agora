@@ -26,4 +26,8 @@ describe('autolink', () => {
       { kind: 'text', text: ')' },
     ])
   })
+
+  it('takes plain http too, and adds no empty text around a link that fills the text', () => {
+    expect(autolink('http://a.example')).toEqual([{ kind: 'link', url: 'http://a.example' }])
+  })
 })
