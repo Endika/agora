@@ -83,6 +83,7 @@ export class CachingBoardRepository implements BoardRepository {
    */
   private async refresh(slug: string): Promise<void> {
     const cached = await this.store.load(slug)
+    // Stryker disable next-line ConditionalExpression: without it cached.version throws inside the try and is swallowed the same way
     if (!cached) return
     try {
       const delta = await this.remote.getBoardSince(slug, cached.version)
@@ -102,6 +103,7 @@ export class CachingBoardRepository implements BoardRepository {
 
   private async afterProposalWrite(proposalId: string): Promise<void> {
     const slug = await this.slugOf(proposalId)
+    // Stryker disable next-line ConditionalExpression: refresh finds no cached board for a null slug and does nothing
     if (slug) await this.refresh(slug)
   }
 
@@ -223,22 +225,19 @@ export class CachingBoardRepository implements BoardRepository {
   }
 }
 
+/** A fresh row replaces the cached one with its id, or joins the end when it is new. */
+function upsertById<T extends { id: string }>(cached: readonly T[], fresh: readonly T[]): T[] {
+  const rows = [...cached]
+  for (const row of fresh) {
+    const at = rows.findIndex((r) => r.id === row.id)
+    if (at === -1) rows.push(row)
+    else rows[at] = row
+  }
+  return rows
+}
+
 /** Nothing is ever hard-deleted except a whole agora, so a delta needs no tombstones. */
 function merge(cached: BoardSnapshot, delta: BoardSnapshot): BoardSnapshot {
-  const proposals = [...cached.proposals]
-  for (const fresh of delta.proposals) {
-    const at = proposals.findIndex((p) => p.id === fresh.id)
-    if (at === -1) proposals.push(fresh)
-    else proposals[at] = fresh
-  }
-
-  const threads = [...cached.threads]
-  for (const fresh of delta.threads) {
-    const at = threads.findIndex((t) => t.id === fresh.id)
-    if (at === -1) threads.push(fresh)
-    else threads[at] = fresh
-  }
-
   const seen = new Set(cached.history.map((h) => h.id))
   const history = [...cached.history, ...delta.history.filter((h) => !seen.has(h.id))]
 
@@ -248,8 +247,8 @@ function merge(cached: BoardSnapshot, delta: BoardSnapshot): BoardSnapshot {
     me: delta.me,
     participants: delta.participants.length > 0 ? delta.participants : cached.participants,
     // Sorted here too: a merged snapshot is what the UI renders, and the order is part of the spec.
-    proposals: sortProposals(proposals),
-    threads,
+    proposals: sortProposals(upsertById(cached.proposals, delta.proposals)),
+    threads: upsertById(cached.threads, delta.threads),
     history: history.slice(-50),
   }
 }
