@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.23.11](https://github.com/Endika/agora/compare/v0.23.10...v0.23.11) (2026-12-01)
+
+
+### Bug Fixes
+
+* **deps:** bump glob override to 14 and cross-spawn to 7.1 ([bec969c](https://github.com/Endika/agora/commit/bec969cb2714a2461f810a2849120a203e4c9106))
+
 ## [0.23.10](https://github.com/Endika/agora/compare/v0.23.9...v0.23.10) (2026-11-30)
 
 
