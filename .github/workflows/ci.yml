@@ -17,6 +17,7 @@ jobs:
       pull-requests: write
     uses: Endika/.github/.github/workflows/web-ci.yml@v1
     with:
+      commitlint: true
       mutation-timeout: 60
 
   sql:
