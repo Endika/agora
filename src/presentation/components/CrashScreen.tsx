@@ -37,7 +37,7 @@ async function clearAndReload(): Promise<void> {
   }
 }
 
-export function CrashScreen() {
+function CrashScreen() {
   const { t } = useTranslation()
   return (
     <main className="mx-auto grid max-w-2xl gap-4 px-4 py-10" role="alert">

@@ -1,12 +1,3 @@
-export interface AttachedImage {
-  id: string
-  path: string
-  thumbPath: string
-  width: number
-  height: number
-  bytes: number
-}
-
 /** A picked file, already compressed and ready to upload. */
 export interface PreparedUpload {
   full: Blob

@@ -61,7 +61,7 @@ const proposal = z.object({
   links: z.array(z.object({ toId: z.string(), kind: z.enum(['related', 'supersedes']) })),
 })
 
-export const boardSnapshotSchema = z.object({
+const boardSnapshotSchema = z.object({
   version: z.string(),
   group: z.object({ id: z.string(), slug: z.string(), name: z.string(), ballotOpen: z.boolean() }),
   me: participant,

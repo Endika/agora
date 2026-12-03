@@ -13,7 +13,7 @@ import { SupabaseBoardRepository } from '@/infrastructure/persistence/SupabaseBo
 import { agoraConfig, createAgoraClient } from '@/infrastructure/persistence/SupabaseClient'
 
 /** Eight URL-friendly characters. Not a UUID: this one ends up in the link people share. */
-export function agoraSlug(): string {
+function agoraSlug(): string {
   return uuidv7().replace(/-/g, '').slice(-8)
 }
 

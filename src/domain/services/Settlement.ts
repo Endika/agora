@@ -7,7 +7,7 @@ export interface Payment {
   createdAt: string
 }
 
-export interface Balance {
+interface Balance {
   participantId: string
   /** What this person owes: the total split between whoever is in. */
   shareCents: number
