@@ -21,19 +21,19 @@ export interface ProposalImage {
   position: number
 }
 
-export interface ExpenseShare {
+interface ExpenseShare {
   participantId: string
   optedIn: boolean
 }
 
-export interface PaymentSnapshot {
+interface PaymentSnapshot {
   id: string
   participantId: string
   cents: number
   createdAt: string
 }
 
-export interface ProposalLink {
+interface ProposalLink {
   toId: string
   kind: 'related' | 'supersedes'
 }

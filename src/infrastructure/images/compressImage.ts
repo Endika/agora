@@ -1,10 +1,10 @@
 import { sniffImageType } from './sniffImageType'
 
 /** The longest side of the image kept for the detail view, and of the thumbnail for the list. */
-export const FULL_MAX_SIDE = 1600
-export const THUMB_MAX_SIDE = 400
-export const FULL_MAX_BYTES = 200 * 1024
-export const THUMB_MAX_BYTES = 30 * 1024
+const FULL_MAX_SIDE = 1600
+const THUMB_MAX_SIDE = 400
+const FULL_MAX_BYTES = 200 * 1024
+const THUMB_MAX_BYTES = 30 * 1024
 
 const QUALITIES = [0.8, 0.7, 0.6, 0.5]
 
@@ -24,7 +24,7 @@ export interface ImageCodec {
   encode(bitmap: Bitmap, width: number, height: number, quality: number): Promise<Blob>
 }
 
-export interface PreparedImage {
+interface PreparedImage {
   blob: Blob
   width: number
   height: number
