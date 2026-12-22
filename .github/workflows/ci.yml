@@ -18,6 +18,14 @@ jobs:
     uses: Endika/.github/.github/workflows/web-ci.yml@v1
     with:
       mutation-timeout: 60
+      mutation-include: |
+        ^src/(domain|application)/
+        ^src/infrastructure/(identity|sync|network)/
+        ^src/infrastructure/images/(SupabaseProposalImages|compressImage|publicUrl|sniffImageType)\.ts$
+        ^src/infrastructure/persistence/(BoardStore|CachingBoardRepository|IdbBoardStore|SupabaseBoardRepository|schemas)\.ts$
+        ^src/presentation/(drafts|errorMessage|routing|theme|useAction)\.ts$
+        ^src/presentation/utils/
+        ^src/presentation/components/.*/[a-z][A-Za-z]*\.ts$
 
   sql:
     runs-on: ubuntu-latest
