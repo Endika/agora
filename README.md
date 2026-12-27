@@ -26,7 +26,7 @@ offline-first.
 
 ## Architecture
 
-Ports and adapters, with the dependency rule enforced by ESLint:
+Ports and adapters, with the dependency rule enforced by Biome:
 
 - `src/domain` — entities, value objects and services. Framework-free; imports nothing.
 - `src/application` — one use case per action, talking to ports only.
