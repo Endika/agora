@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.23.12](https://github.com/Endika/agora/compare/v0.23.11...v0.23.12) (2026-12-31)
+
+
+### Bug Fixes
+
+* **deps:** bump dev dependencies to clear security advisories ([d56a101](https://github.com/Endika/agora/commit/d56a101fb878991162cd614a32f8e50f39ef46be))
+
 ## [0.23.11](https://github.com/Endika/agora/compare/v0.23.10...v0.23.11) (2026-12-01)
 
 
